@@ -1,29 +1,45 @@
 #include <bits/stdc++.h>
+
 using namespace std;
 
-const int MAX_SUM = 200000;
-
-int main(void){
-    ios_base::sync_with_stdio(false);
+int main(void) {
+    ios::sync_with_stdio(false);
     cin.tie(nullptr);
-    int t; cin>>t;
-    while(t--){
-        int n; long long e; cin>>n>>e;
-        bitset<MAX_SUM+1> can;
-        can[0] = 1;
-        int total = 0;
-        for(int i = 0;i<n;i++){
-            int s; cin>>s;
-            can |= can<<s;
-            total += s;
+
+    int t;
+    cin >> t;
+    while (t--) {
+        int n, e;
+        cin >> n >> e;
+
+        vector<int> w(n + 1), v(n + 1);
+        for (int i = 1; i <= n; i++) {
+            int x;
+            cin >> x;
+            w[i] = x;
+            v[i] = 2 * x;
         }
-        long long need = (e+1)/2;
-        int ans = -1;
-        for(long long sum = need;sum<=total;sum++){
-            if(can[sum]){ans = sum; break;}
+
+        int WMAX = 200000;
+        vector<int> dp(WMAX + 1, 0);
+
+        for (int i = 1; i <= n; i++) {
+            for (int j = WMAX; j >= w[i]; j--) {
+                dp[j] = max(dp[j], dp[j - w[i]] + v[i]);
+            }
         }
-        if(ans == -1) cout<<"FULL\n";
-        else cout<<ans<<"\n";
+
+        int ans = INT_MAX;
+        for (int j = 0; j <= WMAX; j++) {
+            if (dp[j] >= e) {
+                ans = j;
+                break;
+            }
+        }
+
+        if (ans == INT_MAX) cout << "FULL\n";
+        else cout << ans << "\n";
     }
+
     return 0;
 }

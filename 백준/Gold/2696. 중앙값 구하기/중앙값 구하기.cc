@@ -1,27 +1,49 @@
 #include <bits/stdc++.h>
 using namespace std;
 
+int pq_element(priority_queue<int>& pq){
+    int ret;
+    priority_queue<int>temp;
+    temp = pq;
+    int len = (temp.size()/2);
+    for(int i = 0;i<len;i++){
+        temp.pop();
+    }
+    ret = temp.top();
+    
+    return ret;
+}
+
 int main(void){
     ios_base::sync_with_stdio(false);
     cin.tie(nullptr);
     int t; cin>>t;
-    while(t--){
-        int m; cin>>m;
-        priority_queue<int> low;
-        priority_queue<int,vector<int>,greater<int>> high;
-        cout<<(m+1)/2<<"\n";
-        for(int i = 1;i<=m;i++){
-            int x; cin>>x;
-            if(low.size() == high.size()) low.push(x);
-            else high.push(x);
-            if(!high.empty() && low.top() > high.top()){
-                int a = low.top(), b = high.top();
-                low.pop(); high.pop();
-                low.push(b); high.push(a);
+    
+    for(int i = 0;i<t;i++){
+        priority_queue<int>pq;
+        int a; cin>>a;
+        vector<int>element;
+        for(int j = 0;j<a;j++){
+            int d; cin>>d;
+            element.emplace_back(d);
+        }   
+        //pq push
+        int len = element.size();
+        vector<int>ans;
+        for(int j = 1;j<= len;j++){
+            pq.push(element[j-1]);
+            if(j%2==1){
+                ans.emplace_back(pq_element(pq));   
             }
-            if(i%2 == 0) continue;
-            cout<<low.top()<<(i%20 == 19 || i == m ? "\n" : " ");
         }
+        cout<<ans.size()<<"\n";
+        len = ans.size();
+        for(int j = 0;j<len;j++){
+            cout<<ans[j]<<" ";
+        }
+        cout<<"\n";
     }
-    return 0;
+    
+    
+    return  0;
 }

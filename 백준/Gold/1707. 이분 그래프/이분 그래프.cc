@@ -1,19 +1,37 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-vector<int> graph[20202];
-int color[20202];
 
-bool bfs(int start){
-    queue<int> q;
-    color[start] = 1; q.push(start);
+void BFS(int start, vector<vector<int>>&graph,int color[]){
+    queue<int>q;
+    q.push(start);
+    color[start] = 1;
+    
     while(!q.empty()){
-        int cur = q.front(); q.pop();
-        for(int nxt : graph[cur]){
-            if(color[nxt] == color[cur]) return false;
-            if(color[nxt]) continue;
-            color[nxt] = 3-color[cur];
-            q.push(nxt);
+        int temp = q.front();
+        q.pop();
+        
+        for(auto nxt: graph[temp]){
+            if(color[nxt] == 0){
+                q.push(nxt);
+                
+                if(color[temp] == 1){
+                    color[nxt] = 2;
+                }
+                else if(color[temp] == 2){
+                    color[nxt] = 1;
+                }
+            }
+        }
+    }
+}
+
+bool check(vector<vector<int>>&graph,int color[],int v){
+    for(int i = 1;i<=v;i++){
+        for(auto nxt  : graph[i]){
+            if(color[i] == color[nxt]){
+                return false;
+            }
         }
     }
     return true;
@@ -22,23 +40,33 @@ bool bfs(int start){
 int main(void){
     ios_base::sync_with_stdio(false);
     cin.tie(nullptr);
-    int k; cin>>k;
-    while(k--){
+    
+    int t; cin>>t;
+    while(t--){
         int v,e; cin>>v>>e;
-        for(int i = 1;i<=v;i++){
-            graph[i].clear();
-            color[i] = 0;
-        }
-        for(int i = 0;i<e;i++){
+        vector<vector<int>>graph(v+1);
+        for(int i =0; i<e;i++){
             int a,b; cin>>a>>b;
-            graph[a].push_back(b);
-            graph[b].push_back(a);
+            graph[a].emplace_back(b);
+            graph[b].emplace_back(a);
         }
-        bool ok = true;
-        for(int i = 1;i<=v && ok;i++){
-            if(!color[i]) ok = bfs(i);
+        int color[v+1] = {};
+        memset(color, 0, sizeof(color));
+        for(int i = 1; i <=v;i++ ){
+            if(color[i] == 0){
+                BFS(i,graph,color);
+            }
         }
-        cout<<(ok ? "YES" : "NO")<<"\n";
+        
+        if(check(graph,color,v)){
+            cout<<"YES\n";
+        }
+        else{
+            cout<<"NO\n";
+        }
+      
     }
+    
+    
     return 0;
 }

@@ -1,42 +1,73 @@
-#include <bits/stdc++.h>
+#include <iostream>
+#include <algorithm>
+#include <cstring>
 using namespace std;
-using pii = pair<int,int>;
 
-int n,w;
-pii pos[1010];
-int dp[1010][1010];
+const int INF = 1e9;
 
-int dist(pii a,pii b){
-    return abs(a.first-b.first)+abs(a.second-b.second);
-}
+int n, m;
+pair<int,int> w[1005];
+int dp[1005][1005];
+int choicePolice[1005][1005];
 
-pii where1(int i){ return i ? pos[i] : pii(1,1); }
-pii where2(int i){ return i ? pos[i] : pii(n,n); }
+int dist1[1005];
+int dist2[1005];
+int between[1005][1005];
 
-int solve(int a,int b){
-    int nxt = max(a,b)+1;
-    if(nxt > w) return 0;
-    int& ret = dp[a][b];
-    if(ret != -1) return ret;
-    int by1 = solve(nxt,b)+dist(where1(a),pos[nxt]);
-    int by2 = solve(a,nxt)+dist(where2(b),pos[nxt]);
-    return ret = min(by1,by2);
-}
+int solve(int a, int b) {
+    if (a == m || b == m) return 0;
 
-int main(void){
-    ios_base::sync_with_stdio(false);
-    cin.tie(nullptr);
-    cin>>n>>w;
-    for(int i = 1;i<=w;i++) cin>>pos[i].first>>pos[i].second;
-    memset(dp,-1,sizeof(dp));
-    cout<<solve(0,0)<<"\n";
+    int &ret = dp[a][b];
+    if (ret != -1) return ret;
 
-    int a = 0,b = 0;
-    for(int nxt = 1;nxt<=w;nxt++){
-        int by1 = solve(nxt,b)+dist(where1(a),pos[nxt]);
-        int by2 = solve(a,nxt)+dist(where2(b),pos[nxt]);
-        if(by1 <= by2){cout<<1<<"\n"; a = nxt;}
-        else{cout<<2<<"\n"; b = nxt;}
+    int next = max(a, b) + 1;
+
+    int moveA = solve(next, b) + (a == 0 ? dist1[next] : between[a][next]);
+    int moveB = solve(a, next) + (b == 0 ? dist2[next] : between[b][next]);
+
+    if (moveA <= moveB) {
+        ret = moveA;
+        choicePolice[a][b] = 1;
+    } else {
+        ret = moveB;
+        choicePolice[a][b] = 2;
     }
+
+    return ret;
+}
+
+int main(void) {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    cin >> n >> m;
+    for (int i = 1; i <= m; i++) {
+        cin >> w[i].first >> w[i].second;
+    }
+
+    for (int i = 1; i <= m; i++) {
+        dist1[i] = abs(1 - w[i].first) + abs(1 - w[i].second);
+        dist2[i] = abs(n - w[i].first) + abs(n - w[i].second);
+    }
+
+    for (int i = 1; i <= m; i++) {
+        for (int j = 1; j <= m; j++) {
+            between[i][j] = abs(w[i].first - w[j].first) + abs(w[i].second - w[j].second);
+        }
+    }
+
+    memset(dp, -1, sizeof(dp));
+
+    cout << solve(0, 0) << '\n';
+
+    int a = 0, b = 0;
+    while (max(a, b) < m) {
+        int c = choicePolice[a][b];
+        cout << c << '\n';
+        int next = max(a, b) + 1;
+        if (c == 1) a = next;
+        else b = next;
+    }
+
     return 0;
 }

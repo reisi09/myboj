@@ -1,29 +1,80 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-int main(void){
-    ios_base::sync_with_stdio(false);
-    cin.tie(nullptr);
-    int n; cin>>n;
-    vector<double> x(n),y(n);
-    for(int i = 0;i<n;i++) cin>>x[i]>>y[i];
+struct node {
+    int vertex;
+    double x;
+    double y;
+};
 
-    vector<double> best(n,1e18);
-    vector<bool> used(n,false);
-    best[0] = 0;
-    double res = 0;
-    for(int step = 0;step<n;step++){
-        int cur = -1;
-        for(int i = 0;i<n;i++){
-            if(!used[i] && (cur == -1 || best[i] < best[cur])) cur = i;
-        }
-        used[cur] = true;
-        res += best[cur];
-        for(int i = 0;i<n;i++){
-            if(used[i]) continue;
-            best[i] = min(best[i],hypot(x[cur]-x[i],y[cur]-y[i]));
+struct vertex {
+    int curNode;
+    int linkedNode;
+};
+
+int par[123];
+
+void init() {
+    for (int i = 0; i < 123; i++) {
+        par[i] = i;
+    }
+}
+
+int find(int x) {
+    if (par[x] == x) return x;
+    return par[x] = find(par[x]);
+}
+
+void unite(int a, int b) {
+    a = find(a);
+    b = find(b);
+    if (a == b) return;
+    par[a] = b;
+}
+
+bool cmp(const pair<vertex,double>& a, const pair<vertex,double>& b) {
+    return a.second < b.second;
+}
+
+int main(void) {
+    int n; 
+    cin >> n;
+    init();
+
+    vector<pair<double,double>> v;
+    for (int i = 0; i < n; i++) {
+        double a, b; 
+        cin >> a >> b;
+        v.emplace_back(a, b);
+    } 
+
+    vector<node> graph(n);
+    for (int i = 0; i < n; i++) {
+        graph[i].vertex = i;
+        graph[i].x = v[i].first;
+        graph[i].y = v[i].second;
+    }
+    
+    vector<pair<vertex,double>> list;
+    for (int i = 0; i < n; i++) {
+        for (int j = i + 1; j < n; j++) {  // i<j 로 중복 방지
+            vertex temp = {i, j};
+            double dist = sqrt(pow(graph[i].x - graph[j].x, 2) + pow(graph[i].y - graph[j].y, 2));
+            list.push_back({temp, dist});
         }
     }
-    cout<<fixed<<setprecision(2)<<res<<"\n";
+
+    sort(list.begin(), list.end(), cmp);
+    
+    double res = 0;
+    for (auto &it : list) {
+        vertex temp = it.first;
+        double cost = it.second;
+        if (find(temp.curNode) == find(temp.linkedNode)) continue;
+        unite(temp.curNode, temp.linkedNode);
+        res += cost;
+    }
+    
+    cout << fixed << setprecision(2) << res << "\n";
     return 0;
 }
